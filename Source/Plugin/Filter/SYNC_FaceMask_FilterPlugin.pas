@@ -43,7 +43,8 @@ var
   TableRegistered, CameraAPIAvailable: Boolean;
   KindItem: TFILTER_ITEM_SELECT;
   DisplayScaleItem, WidthItem, HeightItem, CurveItem: TFILTER_ITEM_TRACK;
-  LeftX, LeftY, LeftZ, RightX, RightY, RightZ: TFILTER_ITEM_TRACK;
+  LeftX, LeftY, LeftZ, LeftHeight: TFILTER_ITEM_TRACK;
+  RightX, RightY, RightZ, RightHeight: TFILTER_ITEM_TRACK;
   BodyGroup, LeftEarGroup, RightEarGroup, ColorGroup, DecorationGroup: TFILTER_ITEM_GROUP;
   ClothColor, CordColor: TFILTER_ITEM_COLOR;
   DecorationFile: TFILTER_ITEM_FILE;
@@ -133,6 +134,8 @@ begin
       TrackValue(LeftZ,EarZDefault));
     Settings.Shape.RightEar := Vec(TrackValue(RightX,EarXDefault),TrackValue(RightY,EarYDefault),
       TrackValue(RightZ,EarZDefault));
+    Settings.Shape.LeftEarHeight := TrackValue(LeftHeight,EarHeightDefault);
+    Settings.Shape.RightEarHeight := TrackValue(RightHeight,EarHeightDefault);
     Settings.ClothColor := ColorValue(ClothColor);
     Settings.CordColor := ColorValue(CordColor);
     Settings.Decoration.FileName := DecorationFile.Value;
@@ -162,10 +165,12 @@ begin
   AddTrack(LeftX,'左耳X',-EarXDefault,-480,480,0.1);
   AddTrack(LeftY,'左耳Y',EarYDefault,-360,360,0.1);
   AddTrack(LeftZ,'左耳Z',EarZDefault,-320,480,0.1);
+  AddTrack(LeftHeight,'左耳の高さ',EarHeightDefault,4,160,0.1);
   AddGroup(RightEarGroup,'右耳',0);
   AddTrack(RightX,'右耳X',EarXDefault,-480,480,0.1);
   AddTrack(RightY,'右耳Y',EarYDefault,-360,360,0.1);
   AddTrack(RightZ,'右耳Z',EarZDefault,-320,480,0.1);
+  AddTrack(RightHeight,'右耳の高さ',EarHeightDefault,4,160,0.1);
   AddGroup(ColorGroup,'色',0);
   AddMaskColor(ClothColor,'マスク本体色',ClothColorDefault);
   AddMaskColor(CordColor,'耳紐色',CordColorDefault);

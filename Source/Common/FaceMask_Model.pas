@@ -16,6 +16,7 @@ const
   EarXDefault = 105;
   EarYDefault = -23;
   EarZDefault = 51;
+  EarHeightDefault = 22; // 耳側の輪の上下幅。倍率適用前の px。
   ClothColorDefault = $E3F1F7;
   CordColorDefault = $EDF0F5;
   DecorationScaleDefault = 100;
@@ -27,6 +28,7 @@ type
     Kind: TFaceMaskKind;
     Width, Height, Curvature, DisplayScale: Single;
     LeftEar, RightEar: TVec3;
+    LeftEarHeight, RightEarHeight: Single; // 耳側の輪の上下幅。倍率適用前の px。
     function Equals(const Other: TFaceMaskShape): Boolean;
   end;
 
@@ -93,7 +95,8 @@ begin
     (Curvature = Other.Curvature) and (DisplayScale = Other.DisplayScale) and
     (LeftEar.X = Other.LeftEar.X) and (LeftEar.Y = Other.LeftEar.Y) and
     (LeftEar.Z = Other.LeftEar.Z) and (RightEar.X = Other.RightEar.X) and
-    (RightEar.Y = Other.RightEar.Y) and (RightEar.Z = Other.RightEar.Z);
+    (RightEar.Y = Other.RightEar.Y) and (RightEar.Z = Other.RightEar.Z) and
+    (LeftEarHeight = Other.LeftEarHeight) and (RightEarHeight = Other.RightEarHeight);
 end;
 
 function Profile(V: Single): TPleatRow;
@@ -241,7 +244,7 @@ begin
 end;
 
 procedure AddEarCord(var Mesh: TMaskMesh; const Shape: TFaceMaskShape;
-  const Ear: TVec3; Side: Integer);
+  const Ear: TVec3; EarHeight: Single; Side: Integer);
 const
   Steps = 8;
 var
@@ -249,14 +252,17 @@ var
   Path: array[0..High(Knots)*Steps] of TVec3;
   I, J, Count: Integer;
   A, B, M0, M1, P, Delta: TVec3;
-  T, T2, T3, Limit: Single;
+  T, T2, T3, Limit, HalfHeight, InnerHeight: Single;
 begin
+  // 耳の中心からの Y オフセットだけを伸縮し、布側の留め位置を保つ。
+  HalfHeight := EarHeight*0.5;
+  InnerHeight := HalfHeight*(10/11);
   Knots[0] := Add(FacePoint(Shape,Side*0.988,Profile(0.14)),Vec(0,0,Thickness*0.5));
-  Knots[1] := Add(Ear,Vec(-Side*7,-11,-7));
-  Knots[2] := Add(Ear,Vec(Side*2,-10,5));
+  Knots[1] := Add(Ear,Vec(-Side*7,-HalfHeight,-7));
+  Knots[2] := Add(Ear,Vec(Side*2,-InnerHeight,5));
   Knots[3] := Add(Ear,Vec(Side*5,0,11));
-  Knots[4] := Add(Ear,Vec(Side*2,10,5));
-  Knots[5] := Add(Ear,Vec(-Side*7,11,-7));
+  Knots[4] := Add(Ear,Vec(Side*2,InnerHeight,5));
+  Knots[5] := Add(Ear,Vec(-Side*7,HalfHeight,-7));
   Knots[6] := Add(FacePoint(Shape,Side*0.988,Profile(0.86)),Vec(0,0,Thickness*0.5));
   Path[0] := Knots[0];
   Count := 1;
@@ -305,8 +311,8 @@ begin
   case Shape.Kind of
     mkPleated: AddCloth(Mesh,Shape);
   end;
-  AddEarCord(Mesh,Shape,Shape.LeftEar,-1);
-  AddEarCord(Mesh,Shape,Shape.RightEar,1);
+  AddEarCord(Mesh,Shape,Shape.LeftEar,Shape.LeftEarHeight,-1);
+  AddEarCord(Mesh,Shape,Shape.RightEar,Shape.RightEarHeight,1);
   Result := Mesh.Finish;
   Factor := Shape.DisplayScale/100;
   for I := 0 to High(Result) do Result[I].Position := Scale(Result[I].Position,Factor);
